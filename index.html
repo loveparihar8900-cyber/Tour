@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wayfarer Journeys — Travel & Trip Planning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#1B3A2F;
+    --pine-deep:#12261E;
+    --sand:#E8DCC8;
+    --sand-light:#F1E9DA;
+    --cream:#FAF6EE;
+    --ink:#2A2724;
+    --ink-soft:#54504A;
+    --rust:#B5502F;
+    --rust-dark:#8F3F24;
+    --moss:#6B7F6E;
+    --moss-line:#B9C4B4;
+    --gold:#C79A4B;
+
+    --display:'Fraunces', serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+
+    --maxw:1180px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--body);
+    background:var(--sand);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px;}
+  section{position:relative;}
+
+  ::selection{background:var(--rust);color:var(--cream);}
+
+  /* Focus visibility */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+    outline:2px solid var(--rust);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  /* ---------- ROUTE LINE (signature element) ---------- */
+  .route-line{
+    position:absolute;
+    left:50%;
+    top:0;
+    width:2px;
+    height:100%;
+    transform:translateX(-50%);
+    z-index:1;
+    pointer-events:none;
+  }
+  .route-line svg{width:100%;height:100%;overflow:visible;}
+  .route-line path{
+    stroke:var(--moss-line);
+    stroke-width:2;
+    stroke-dasharray:1 10;
+    stroke-linecap:round;
+    fill:none;
+  }
+  @media (max-width: 860px){
+    .route-line{display:none;}
+  }
+
+  .waypoint{
+    position:relative;
+    z-index:2;
+  }
+  .waypoint::before{
+    content:'';
+    position:absolute;
+    left:50%;
+    top:-8px;
+    width:14px;
+    height:14px;
+    background:var(--cream);
+    border:2.5px solid var(--rust);
+    border-radius:50%;
+    transform:translateX(-50%);
+    z-index:3;
+  }
+  @media (max-width: 860px){
+    .waypoint::before{display:none;}
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(232,220,200,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(42,39,36,0.1);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 32px;
+    max-width:var(--maxw);
+    margin:0 auto;
+  }
+  .brand{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:1.4rem;
+    letter-spacing:-0.01em;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-mark{
+    width:32px;height:32px;
+    flex-shrink:0;
+  }
+  .navlinks{
+    display:flex;
+    gap:32px;
+    list-style:none;
+    font-size:0.95rem;
+    font-weight:500;
+  }
+  .navlinks a{
+    text-decoration:none;
+    position:relative;
+    padding-bottom:3px;
+  }
+  .navlinks a::after{
+    content:'';
+    position:absolute;
+    bottom:0;left:0;
+    width:0%;
+    height:1.5px;
+    background:var(--rust);
+    transition:width 0.25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+  .nav-cta{
+    background:var(--rust);
+    color:var(--cream);
+    padding:10px 22px;
+    border-radius:3px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:0.92rem;
+    transition:background 0.2s ease, transform 0.2s ease;
+  }
+  .nav-cta:hover{background:var(--rust-dark); transform:translateY(-1px);}
+  .navtoggle{display:none;}
+
+  @media (max-width:760px){
+    .navlinks{display:none;}
+    .navtoggle{
+      display:block;
+      background:none;border:none;
+      font-family:var(--body);font-weight:600;
+      font-size:0.85rem;
+      color:var(--ink);
+      cursor:pointer;
+    }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:100px 32px 140px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    position:relative;
+    z-index:2;
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:center;
+  }
+  .hero-eyebrow{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--rust);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .hero-eyebrow::before{
+    content:'';
+    width:26px;height:1px;
+    background:var(--rust);
+  }
+  .hero h1{
+    font-family:var(--display);
+    font-size:clamp(2.6rem, 5.2vw, 4.4rem);
+    font-weight:600;
+    line-height:1.03;
+    letter-spacing:-0.02em;
+    color:var(--pine-deep);
+    margin-bottom:26px;
+  }
+  .hero h1 em{
+    font-style:italic;
+    font-weight:500;
+    color:var(--rust);
+  }
+  .hero p.lead{
+    font-size:1.13rem;
+    color:var(--ink-soft);
+    max-width:480px;
+    margin-bottom:38px;
+  }
+  .hero-actions{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    margin-bottom:48px;
+  }
+  .btn-primary{
+    background:var(--rust);
+    color:var(--cream);
+    padding:15px 30px;
+    border-radius:3px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:0.98rem;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    transition:background 0.2s ease, transform 0.2s ease;
+    border:none;
+    cursor:pointer;
+  }
+  .btn-primary:hover{background:var(--rust-dark); transform:translateY(-2px);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--pine-deep);
+    padding:15px 26px;
+    border-radius:3px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:0.98rem;
+    border:1.5px solid var(--pine-deep);
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .btn-ghost:hover{background:var(--pine-deep); color:var(--cream);}
+
+  .hero-stats{
+    display:flex;
+    gap:36px;
+    font-family:var(--mono);
+  }
+  .stat-num{
+    font-family:var(--display);
+    font-size:1.9rem;
+    font-weight:600;
+    color:var(--pine-deep);
+    line-height:1;
+  }
+  .stat-label{
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    margin-top:6px;
+  }
+
+  .hero-visual{
+    position:relative;
+    aspect-ratio:4/5;
+    border-radius:4px;
+    overflow:hidden;
+    background:var(--pine);
+  }
+  .hero-visual img{
+    width:100%;height:100%;
+    object-fit:cover;
+    opacity:0.92;
+  }
+  .hero-visual::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg, rgba(18,38,30,0.05) 0%, rgba(18,38,30,0.45) 100%);
+  }
+  .hero-tag{
+    position:absolute;
+    bottom:24px;
+    left:24px;
+    z-index:3;
+    background:rgba(250,246,238,0.95);
+    color:var(--ink);
+    padding:12px 18px;
+    border-radius:3px;
+    font-family:var(--mono);
+    font-size:0.78rem;
+  }
+  .hero-tag strong{display:block; font-family:var(--display); font-size:1rem; font-weight:600; margin-bottom:2px;}
+
+  @media (max-width:900px){
+    .hero-inner{grid-template-columns:1fr; gap:44px;}
+    .hero{padding:70px 24px 90px;}
+    .hero-visual{aspect-ratio:16/10;}
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section-head{
+    text-align:center;
+    max-width:640px;
+    margin:0 auto 64px;
+    padding-top:14px;
+  }
+  .section-eyebrow{
+    font-family:var(--mono);
+    font-size:0.76rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--rust);
+    margin-bottom:16px;
+  }
+  .section-head h2{
+    font-family:var(--display);
+    font-size:clamp(1.9rem, 3.4vw, 2.7rem);
+    font-weight:600;
+    color:var(--pine-deep);
+    letter-spacing:-0.015em;
+    line-height:1.15;
+  }
+  .section-head p{
+    color:var(--ink-soft);
+    margin-top:16px;
+    font-size:1.02rem;
+  }
+
+  /* ---------- SERVICES ---------- */
+  .services{
+    padding:110px 32px;
+    background:var(--sand-light);
+  }
+  .service-grid{
+    max-width:var(--maxw);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:2px;
+    background:rgba(42,39,36,0.12);
+    border:1px solid rgba(42,39,36,0.12);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .service-card{
+    background:var(--cream);
+    padding:38px 30px;
+    transition:background 0.25s ease;
+  }
+  .service-card:hover{background:var(--sand);}
+  .service-index{
+    font-family:var(--mono);
+    font-size:0.75rem;
+    color:var(--moss);
+    margin-bottom:22px;
+  }
+  .service-icon{
+    width:38px;height:38px;
+    margin-bottom:20px;
+    color:var(--rust);
+  }
+  .service-card h3{
+    font-family:var(--display);
+    font-size:1.22rem;
+    font-weight:600;
+    color:var(--pine-deep);
+    margin-bottom:10px;
+  }
+  .service-card p{
+    font-size:0.92rem;
+    color:var(--ink-soft);
+  }
+  @media (max-width:900px){
+    .service-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:560px){
+    .service-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- PACKAGES ---------- */
+  .packages{
+    padding:120px 32px;
+    background:var(--sand);
+  }
+  .package-grid{
+    max-width:var(--maxw);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:28px;
+  }
+  .package-card{
+    background:var(--cream);
+    border-radius:5px;
+    overflow:hidden;
+    border:1px solid rgba(42,39,36,0.08);
+    transition:transform 0.28s ease, box-shadow 0.28s ease;
+  }
+  .package-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 18px 40px rgba(27,58,47,0.16);
+  }
+  .package-img{
+    aspect-ratio:4/3;
+    position:relative;
+    overflow:hidden;
+    background:var(--moss);
+  }
+  .package-img img{width:100%;height:100%;object-fit:cover;}
+  .package-code{
+    position:absolute;
+    top:14px;left:14px;
+    background:rgba(18,38,30,0.85);
+    color:var(--sand-light);
+    font-family:var(--mono);
+    font-size:0.72rem;
+    padding:5px 10px;
+    border-radius:2px;
+    letter-spacing:0.04em;
+  }
+  .package-body{padding:26px 24px 28px;}
+  .package-body h3{
+    font-family:var(--display);
+    font-size:1.28rem;
+    font-weight:600;
+    color:var(--pine-deep);
+    margin-bottom:8px;
+  }
+  .package-meta{
+    display:flex;
+    gap:16px;
+    font-family:var(--mono);
+    font-size:0.76rem;
+    color:var(--moss);
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .package-body p.desc{
+    font-size:0.92rem;
+    color:var(--ink-soft);
+    margin-bottom:20px;
+  }
+  .package-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-top:16px;
+    border-top:1px dashed rgba(42,39,36,0.15);
+  }
+  .package-price{
+    font-family:var(--mono);
+  }
+  .package-price .from{
+    font-size:0.7rem;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    display:block;
+  }
+  .package-price .amount{
+    font-family:var(--display);
+    font-size:1.3rem;
+    font-weight:600;
+    color:var(--rust);
+  }
+  .package-link{
+    font-size:0.85rem;
+    font-weight:600;
+    text-decoration:none;
+    color:var(--pine-deep);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .package-link svg{width:14px;height:14px; transition:transform 0.2s ease;}
+  .package-link:hover svg{transform:translateX(3px);}
+
+  @media (max-width:900px){
+    .package-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:640px){
+    .package-grid{grid-template-columns:1fr; max-width:420px;}
+  }
+
+  /* ---------- WHY US ---------- */
+  .why{
+    padding:110px 32px;
+    background:var(--pine-deep);
+    color:var(--sand-light);
+  }
+  .why .section-head h2{color:var(--sand-light);}
+  .why .section-eyebrow{color:var(--gold);}
+  .why-grid{
+    max-width:var(--maxw);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:40px;
+  }
+  .why-item{text-align:center;}
+  .why-num{
+    font-family:var(--display);
+    font-size:2.6rem;
+    font-weight:600;
+    color:var(--gold);
+    line-height:1;
+    margin-bottom:14px;
+  }
+  .why-item h4{
+    font-family:var(--body);
+    font-weight:600;
+    font-size:1rem;
+    margin-bottom:8px;
+  }
+  .why-item p{
+    font-size:0.88rem;
+    color:rgba(250,246,238,0.68);
+  }
+  @media (max-width:860px){
+    .why-grid{grid-template-columns:1fr 1fr; gap:44px 28px;}
+  }
+  @media (max-width:520px){
+    .why-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonials{
+    padding:120px 32px;
+    background:var(--sand-light);
+  }
+  .test-grid{
+    max-width:var(--maxw);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:26px;
+  }
+  .test-card{
+    background:var(--cream);
+    padding:32px 28px;
+    border-radius:5px;
+    border:1px solid rgba(42,39,36,0.08);
+    position:relative;
+  }
+  .test-quote-mark{
+    font-family:var(--display);
+    font-size:3rem;
+    color:var(--moss-line);
+    line-height:0.6;
+    display:block;
+    margin-bottom:14px;
+  }
+  .test-card p.quote{
+    font-size:0.96rem;
+    color:var(--ink);
+    margin-bottom:24px;
+    font-style:italic;
+  }
+  .test-author{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .test-avatar{
+    width:40px;height:40px;
+    border-radius:50%;
+    background:var(--pine);
+    color:var(--sand-light);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);
+    font-weight:600;
+    font-size:0.95rem;
+    flex-shrink:0;
+  }
+  .test-name{font-weight:600; font-size:0.9rem;}
+  .test-trip{font-family:var(--mono); font-size:0.75rem; color:var(--moss);}
+
+  @media (max-width:900px){
+    .test-grid{grid-template-columns:1fr; max-width:460px;}
+  }
+
+  /* ---------- INQUIRY ---------- */
+  .inquiry{
+    padding:120px 32px;
+    background:var(--sand);
+  }
+  .inquiry-box{
+    max-width:920px;
+    margin:0 auto;
+    background:var(--cream);
+    border-radius:6px;
+    display:grid;
+    grid-template-columns:0.85fr 1.15fr;
+    overflow:hidden;
+    border:1px solid rgba(42,39,36,0.08);
+  }
+  .inquiry-side{
+    background:var(--pine);
+    color:var(--sand-light);
+    padding:48px 38px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .inquiry-side h3{
+    font-family:var(--display);
+    font-size:1.7rem;
+    font-weight:600;
+    margin-bottom:16px;
+    line-height:1.2;
+  }
+  .inquiry-side p{
+    font-size:0.92rem;
+    color:rgba(250,246,238,0.75);
+    margin-bottom:32px;
+  }
+  .whatsapp-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:rgba(250,246,238,0.1);
+    border:1.5px solid rgba(250,246,238,0.35);
+    color:var(--sand-light);
+    padding:13px 22px;
+    border-radius:3px;
+    text-decoration:none;
+    font-weight:600;
+    font-size:0.9rem;
+    transition:background 0.2s ease, border-color 0.2s ease;
+    width:fit-content;
+  }
+  .whatsapp-btn:hover{background:rgba(250,246,238,0.18); border-color:rgba(250,246,238,0.6);}
+  .whatsapp-btn svg{width:18px;height:18px;flex-shrink:0;}
+
+  .inquiry-form{padding:48px 40px;}
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;}
+  .form-group{margin-bottom:16px;}
+  .form-group label{
+    display:block;
+    font-size:0.78rem;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    color:var(--ink-soft);
+    margin-bottom:7px;
+  }
+  .form-group input, .form-group select, .form-group textarea{
+    width:100%;
+    padding:11px 14px;
+    border:1.5px solid rgba(42,39,36,0.16);
+    border-radius:3px;
+    font-family:var(--body);
+    font-size:0.94rem;
+    background:var(--sand-light);
+    color:var(--ink);
+    transition:border-color 0.2s ease;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus{
+    border-color:var(--rust);
+    outline:none;
+  }
+  .form-group textarea{resize:vertical; min-height:80px;}
+  .form-submit{
+    width:100%;
+    background:var(--rust);
+    color:var(--cream);
+    border:none;
+    padding:14px;
+    border-radius:3px;
+    font-weight:600;
+    font-size:0.98rem;
+    cursor:pointer;
+    margin-top:6px;
+    transition:background 0.2s ease;
+  }
+  .form-submit:hover{background:var(--rust-dark);}
+  .form-note{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    margin-top:12px;
+    text-align:center;
+  }
+
+  @media (max-width:760px){
+    .inquiry-box{grid-template-columns:1fr;}
+    .form-row{grid-template-columns:1fr;}
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background:var(--pine-deep);
+    color:rgba(250,246,238,0.65);
+    padding:56px 32px 30px;
+  }
+  .footer-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr 1fr;
+    gap:40px;
+    padding-bottom:40px;
+    border-bottom:1px solid rgba(250,246,238,0.12);
+  }
+  .footer-brand{
+    font-family:var(--display);
+    font-size:1.25rem;
+    font-weight:600;
+    color:var(--sand-light);
+    margin-bottom:14px;
+  }
+  .footer-inner p{font-size:0.86rem; max-width:260px;}
+  .footer-col h5{
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:var(--sand-light);
+    margin-bottom:16px;
+    font-weight:600;
+  }
+  .footer-col ul{list-style:none;}
+  .footer-col li{margin-bottom:10px; font-size:0.88rem;}
+  .footer-col a{text-decoration:none;}
+  .footer-col a:hover{color:var(--sand-light);}
+  .footer-bottom{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding-top:24px;
+    display:flex;
+    justify-content:space-between;
+    font-size:0.8rem;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  @media (max-width:760px){
+    .footer-inner{grid-template-columns:1fr 1fr; gap:32px 20px;}
+  }
+  @media (max-width:480px){
+    .footer-inner{grid-template-columns:1fr;}
+  }
+
+  /* Fade-in on scroll */
+  .fade-in{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+        <path d="M16 2C9 2 4 8 4 14c0 9 12 16 12 16s12-7 12-16c0-6-5-12-12-12z" stroke="#1B3A2F" stroke-width="1.8" fill="#E8DCC8"/>
+        <circle cx="16" cy="14" r="4" fill="#B5502F"/>
+      </svg>
+      Wayfarer Journeys
+    </div>
+    <ul class="navlinks">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#packages">Packages</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#testimonials">Stories</a></li>
+    </ul>
+    <a href="#inquiry" class="nav-cta">Plan My Trip</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">Est. — Trusted Local Travel Partner</div>
+      <h1>Every good journey<br>starts with <em>one</em><br>honest conversation.</h1>
+      <p class="lead">Custom tour packages, local transport, treks, and full trip planning — flights, stays, visas — handled by people who've actually been there. No call centers, no guesswork.</p>
+      <div class="hero-actions">
+        <a href="#inquiry" class="btn-primary">
+          Start Planning
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#packages" class="btn-ghost">View Packages</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Years Guiding Trips</div>
+        </div>
+        <div>
+          <div class="stat-num">80+</div>
+          <div class="stat-label">Destinations Covered</div>
+        </div>
+        <div>
+          <div class="stat-num">4.9<span style="font-size:1rem;">/5</span></div>
+          <div class="stat-label">Traveller Rating</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80" alt="Mountain valley road winding through green terraced hills at golden hour">
+      <div class="hero-tag"><strong>Spiti Valley Route</strong>Currently trending — 6D/5N</div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="route-line"><svg preserveAspectRatio="none" viewBox="0 0 2 100"><path d="M1,0 L1,100"/></svg></div>
+  <div class="wrap waypoint">
+    <div class="section-head fade-in">
+      <div class="section-eyebrow">What We Handle</div>
+      <h2>One call for all of it</h2>
+      <p>Whatever the trip needs — we've likely already arranged it for someone else last month.</p>
+    </div>
+    <div class="service-grid">
+      <div class="service-card fade-in">
+        <div class="service-index">01 / Packages</div>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none"><path d="M4 20l4-14h8l4 14M8 10h8M6 20h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Curated Tour Packages</h3>
+        <p>Handpicked multi-day itineraries with stays, meals, and local guides built in.</p>
+      </div>
+      <div class="service-card fade-in">
+        <div class="service-index">02 / Transport</div>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none"><path d="M3 13l2-6a2 2 0 012-1h10a2 2 0 012 1l2 6M3 13v5a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-5M3 13h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="17" r="1"/><circle cx="16.5" cy="17" r="1"/></svg>
+        <h3>Local Cabs & Day Trips</h3>
+        <p>Reliable drivers who know the region — airport pickups to full-day sightseeing.</p>
+      </div>
+      <div class="service-card fade-in">
+        <div class="service-index">03 / Adventure</div>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none"><path d="M6 20L12 4l6 16M9 14h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Treks & Adventure</h3>
+        <p>Guided treks with proper gear checks, permits sorted, and experienced local leads.</p>
+      </div>
+      <div class="service-card fade-in">
+        <div class="service-index">04 / Full Booking</div>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>Flights, Stays & Visas</h3>
+        <p>End-to-end booking so you're not juggling five different apps and confirmations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="packages" id="packages">
+  <div class="route-line"><svg preserveAspectRatio="none" viewBox="0 0 2 100"><path d="M1,0 L1,100"/></svg></div>
+  <div class="wrap waypoint">
+    <div class="section-head fade-in">
+      <div class="section-eyebrow">Featured Routes</div>
+      <h2>A few trips people keep asking for</h2>
+      <p>Sample pricing shown for a couple — every package flexes to your group size and dates.</p>
+    </div>
+    <div class="package-grid">
+      <div class="package-card fade-in">
+        <div class="package-img">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Snow-capped Himalayan mountain range under clear sky">
+          <div class="package-code">RT-014 · Himalaya</div>
+        </div>
+        <div class="package-body">
+          <h3>Manali to Spiti Valley</h3>
+          <div class="package-meta">
+            <span>6D / 5N</span><span>·</span><span>Group up to 8</span>
+          </div>
+          <p class="desc">High-altitude circuit through monasteries, cold desert villages, and Chandratal lake.</p>
+          <div class="package-footer">
+            <div class="package-price">
+              <span class="from">Starting from</span>
+              <span class="amount">₹18,500</span>
+            </div>
+            <a href="#inquiry" class="package-link">Enquire <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="package-card fade-in">
+        <div class="package-img">
+          <img src="https://images.unsplash.com/photo-1512343879310-4a5c2578e5f0?w=600&q=80" alt="Backwater canal lined with palm trees in Kerala">
+          <div class="package-code">RT-027 · Kerala</div>
+        </div>
+        <div class="package-body">
+          <h3>Alleppey Backwaters</h3>
+          <div class="package-meta">
+            <span>4D / 3N</span><span>·</span><span>Family friendly</span>
+          </div>
+          <p class="desc">Houseboat stay, spice plantation visit, and a quiet stretch of Marari beach.</p>
+          <div class="package-footer">
+            <div class="package-price">
+              <span class="from">Starting from</span>
+              <span class="amount">₹14,200</span>
+            </div>
+            <a href="#inquiry" class="package-link">Enquire <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="package-card fade-in">
+        <div class="package-img">
+          <img src="https://images.unsplash.com/photo-1477587458883-47145ed94245?w=600&q=80" alt="Golden desert dunes with a camel caravan silhouette at sunset">
+          <div class="package-code">RT-009 · Rajasthan</div>
+        </div>
+        <div class="package-body">
+          <h3>Jaisalmer Desert Trail</h3>
+          <div class="package-meta">
+            <span>3D / 2N</span><span>·</span><span>Camp stay</span>
+          </div>
+          <p class="desc">Fort city, camel safari, and a night under the stars at a dune-side camp.</p>
+          <div class="package-footer">
+            <div class="package-price">
+              <span class="from">Starting from</span>
+              <span class="amount">₹9,800</span>
+            </div>
+            <a href="#inquiry" class="package-link">Enquire <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="route-line"><svg preserveAspectRatio="none" viewBox="0 0 2 100"><path d="M1,0 L1,100"/></svg></div>
+  <div class="wrap waypoint">
+    <div class="section-head fade-in">
+      <div class="section-eyebrow">Why Travellers Stay With Us</div>
+      <h2>Not a booking engine. A person who answers.</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-item fade-in">
+        <div class="why-num">12+</div>
+        <h4>Years on the Ground</h4>
+        <p>Real routes, real relationships with local guides and drivers — not listings pulled off the internet.</p>
+      </div>
+      <div class="why-item fade-in">
+        <div class="why-num">24h</div>
+        <h4>Response Window</h4>
+        <p>Every inquiry gets a real reply within a day, not an autoresponder loop.</p>
+      </div>
+      <div class="why-item fade-in">
+        <div class="why-num">100%</div>
+        <h4>Custom Itineraries</h4>
+        <p>Every package shown here can be reshaped around your dates, budget, and pace.</p>
+      </div>
+      <div class="why-item fade-in">
+        <div class="why-num">0</div>
+        <h4>Hidden Charges</h4>
+        <p>What's quoted is what's paid — inclusions are spelled out before you commit.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials" id="testimonials">
+  <div class="route-line"><svg preserveAspectRatio="none" viewBox="0 0 2 100"><path d="M1,0 L1,100"/></svg></div>
+  <div class="wrap waypoint">
+    <div class="section-head fade-in">
+      <div class="section-eyebrow">Traveller Notes</div>
+      <h2>What people say after they're back</h2>
+    </div>
+    <div class="test-grid">
+      <div class="test-card fade-in">
+        <span class="test-quote-mark">"</span>
+        <p class="quote">Handled our entire Spiti trip end to end — permits, stays, even swapped our route when the weather turned. Never once felt like we were on our own.</p>
+        <div class="test-author">
+          <div class="test-avatar">R</div>
+          <div>
+            <div class="test-name">Ritika M.</div>
+            <div class="test-trip">Manali–Spiti, party of 6</div>
+          </div>
+        </div>
+      </div>
+      <div class="test-card fade-in">
+        <span class="test-quote-mark">"</span>
+        <p class="quote">Booked a last-minute cab for an airport run and they still checked in twice to make sure the driver showed up on time. Small thing, but it mattered.</p>
+        <div class="test-author">
+          <div class="test-avatar">A</div>
+          <div>
+            <div class="test-name">Arjun K.</div>
+            <div class="test-trip">Local transport, solo</div>
+          </div>
+        </div>
+      </div>
+      <div class="test-card fade-in">
+        <span class="test-quote-mark">"</span>
+        <p class="quote">First time planning a family trip abroad and honestly the visa paperwork alone would've broken us. They walked us through every document.</p>
+        <div class="test-author">
+          <div class="test-avatar">S</div>
+          <div>
+            <div class="test-name">Sana P.</div>
+            <div class="test-trip">Flights + visa, family of 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="inquiry" id="inquiry">
+  <div class="route-line"><svg preserveAspectRatio="none" viewBox="0 0 2 100"><path d="M1,0 L1,100"/></svg></div>
+  <div class="wrap waypoint">
+    <div class="section-head fade-in">
+      <div class="section-eyebrow">Let's Plan It</div>
+      <h2>Tell us where — we'll handle the rest</h2>
+    </div>
+    <div class="inquiry-box fade-in">
+      <div class="inquiry-side">
+        <div>
+          <h3>Prefer to just talk it through?</h3>
+          <p>If typing out a whole itinerary sounds like a chore, message us directly and we'll figure it out together.</p>
+        </div>
+        <a href="https://wa.me/910000000000" class="whatsapp-btn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm5.8 14.09c-.24.68-1.4 1.31-1.93 1.35-.5.05-1.05.07-1.7-.11-.39-.11-.9-.28-1.55-.56-2.73-1.18-4.5-3.94-4.64-4.13-.14-.18-1.1-1.47-1.1-2.8 0-1.33.7-1.98.95-2.25.24-.27.53-.33.71-.33.18 0 .35 0 .5.01.16.01.38-.06.59.45.24.58.81 2 .88 2.15.07.15.12.32.02.51-.09.18-.14.3-.28.46-.14.16-.29.36-.42.48-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.05.94 1.93 1.23 2.2 1.37.27.14.43.12.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.55.73 1.82.86.27.14.44.2.51.32.07.11.07.65-.17 1.33z"/></svg>
+          Message on WhatsApp
+        </a>
+      </div>
+      <form class="inquiry-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">Full Name</label>
+            <input type="text" id="fname" placeholder="Your name" required>
+          </div>
+          <div class="form-group">
+            <label for="fphone">Phone Number</label>
+            <input type="tel" id="fphone" placeholder="+91 00000 00000" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fdest">Destination or Trip Type</label>
+          <input type="text" id="fdest" placeholder="e.g. Spiti Valley, or 'not sure yet'">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fdates">Travel Dates</label>
+            <input type="text" id="fdates" placeholder="e.g. Mid-August, flexible">
+          </div>
+          <div class="form-group">
+            <label for="fpeople">Travellers</label>
+            <select id="fpeople">
+              <option>Just me</option>
+              <option>2 people</option>
+              <option>3–5 people</option>
+              <option>6+ people</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fmsg">Anything else we should know?</label>
+          <textarea id="fmsg" placeholder="Budget range, must-see spots, special requests..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Send Inquiry</button>
+        <p class="form-note">We reply within 24 hours — usually much sooner.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Wayfarer Journeys</div>
+      <p>Full-service trip planning — packages, transport, treks, flights, stays, and visas — handled by one team that actually knows the routes.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Explore</h5>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#why">Why Us</a></li>
+        <li><a href="#testimonials">Traveller Notes</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Get In Touch</h5>
+      <ul>
+        <li><a href="https://wa.me/910000000000">WhatsApp</a></li>
+        <li><a href="mailto:hello@wayfarerjourneys.example">Email Us</a></li>
+        <li><a href="#inquiry">Inquiry Form</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Follow Along</h5>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Wayfarer Journeys. Demo site.</span>
+    <span>Built for a real traveller, not a template.</span>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav is simplified out in this demo — links remain reachable via scroll.
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Prevent actual form submission in demo, show a friendly note instead
+  const form = document.querySelector('.inquiry-form');
+  if (form){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const btn = form.querySelector('.form-submit');
+      const original = btn.textContent;
+      btn.textContent = 'Sent — we\'ll be in touch';
+      btn.style.background = '#6B7F6E';
+      setTimeout(() => { btn.textContent = original; btn.style.background = ''; }, 3200);
+    });
+  }
+</script>
+
+</body>
+</html>
